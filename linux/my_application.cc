@@ -14,6 +14,33 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+// Implement calls for primary selection protocol (to support
+// middle-button paste)
+static void primary_selection_method_call_cb(FlMethodChannel* channel,
+                                             FlMethodCall* method_call,
+                                             gpointer user_data) {
+  const gchar* method = fl_method_call_get_name(method_call);
+  GtkClipboard* primary = gtk_clipboard_get(GDK_SELECTION_PRIMARY);
+
+  if (strcmp(method, "setPrimary") == 0) {
+    // Pushes the plain text argument to PRIMARY (works across X11 and Wayland
+    // primary-selection protocol)
+    FlValue* args = fl_method_call_get_args(method_call);
+    const gchar* text = fl_value_get_string(args);
+    gtk_clipboard_set_text(primary, text, -1);
+    fl_method_call_respond_success(method_call, nullptr, nullptr);
+  } else if (strcmp(method, "getPrimary") == 0) {
+    // Fetches plain text from PRIMARY (works across X11 and Wayland
+    // primary-selection protocol)
+    gchar* text = gtk_clipboard_wait_for_text(primary);
+    g_autoptr(FlValue) result = text ? fl_value_new_string(text) : fl_value_new_null();
+    g_free(text);
+    fl_method_call_respond_success(method_call, result, nullptr);
+  } else {
+    fl_method_call_respond_not_implemented(method_call, nullptr);
+  }
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -58,6 +85,15 @@ static void my_application_activate(GApplication* application) {
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  // Resgister the codec channel for handling primary selection.
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_autoptr(FlMethodChannel) channel = fl_method_channel_new(
+    fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+    "org.bellz.treetag",
+    FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+    channel, primary_selection_method_call_cb, nullptr, nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

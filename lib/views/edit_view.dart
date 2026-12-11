@@ -6,6 +6,7 @@
 import 'dart:io';
 import 'dart:math' show max;
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
@@ -16,7 +17,8 @@ import '../main.dart' show prefs;
 import '../model/display_node.dart';
 import '../model/field_format_tools.dart';
 import '../model/fields.dart';
-import '../../model/structure.dart';
+import '../model/primary_selection.dart';
+import '../model/structure.dart';
 import '../model/word_set_en.dart';
 
 enum EditMode { normal, newNode, nodeChildren }
@@ -330,9 +332,9 @@ class _EditViewState extends State<EditView> {
           },
         );
       case NumberField _:
-        return TextFormField(
+        return TextForm(
           key: UniqueKey(),
-          decoration: InputDecoration(labelText: labelString),
+          label: labelString,
           initialValue: initString ?? '',
           validator: field.validateMessage,
           onSaved: (String? value) {
@@ -452,67 +454,94 @@ class TextForm extends FormField<String> {
   }) : super(
          builder: (FormFieldState<String> origState) {
            final state = origState as TextFormState;
-           return TextField(
-             decoration: InputDecoration(labelText: label),
-             minLines: minLines,
-             maxLines: maxLines,
-             controller: state._textController,
-             spellCheckConfiguration:
-                 (prefs.getBool('enablespellcheck') ?? true)
-                 ? SpellCheckConfiguration(
-                     spellCheckService: state._spellChecker,
-                   )
-                 : const SpellCheckConfiguration.disabled(),
-             contextMenuBuilder: (context, editableTextState) {
-               final buttonItems = editableTextState.contextMenuButtonItems;
-               if (isFileLinkAvail && !editableTextState.copyEnabled) {
-                 final cursorPos = editableTextState
-                     .currentTextEditingValue
-                     .selection
-                     .base
-                     .offset;
-                 buttonItems.add(
-                   ContextMenuButtonItem(
-                     label: 'Add file link',
-                     onPressed: () async {
-                       ContextMenuController.removeAny();
-                       PlatformFile? linkFile = await FilePicker.pickFile(
-                         dialogTitle: 'Select Link File',
-                         initialDirectory: prefs.getString('workdir')!,
-                       );
-                       if (linkFile != null) {
-                         var linkPath = linkFile.path;
-                         if (linkPath != null) {
-                           if (useRelativeLinks) {
-                             linkPath = p.relative(
-                               linkPath,
-                               from: prefs.getString('workdir')!,
-                             );
-                           }
-                           // Convert to URI to fix path separators onWindows.
-                           var uri = p.toUri(linkPath).toString();
-                           if (!uri.startsWith('file:')) {
-                             // This is only needed for relative paths.
-                             uri = 'file:$uri';
-                           }
-                           final linkText = '[${p.basename(linkPath)}]($uri)';
-                           final text = state._textController.text.replaceRange(
-                             cursorPos,
-                             cursorPos,
-                             linkText,
+           // Listen for middle-click under Linux for Primary Selection paste.
+           return Listener(
+             behavior: HitTestBehavior.translucent,
+             onPointerDown: Platform.isLinux
+                 ? (event) async {
+                     if (event.kind == PointerDeviceKind.mouse &&
+                         event.buttons == kMiddleMouseButton) {
+                       final pasteText = await PrimarySelection.getText();
+                       if (pasteText != null && pasteText.isNotEmpty) {
+                         // Pastes Primary Selection at the current cursor.
+                         final selection = state._textController.selection;
+                         if (selection.isValid) {
+                           final newText = state._textController.text
+                               .replaceRange(
+                                 selection.start,
+                                 selection.end,
+                                 pasteText,
+                               );
+                           state._textController.value = TextEditingValue(
+                             text: newText,
+                             selection: TextSelection.collapsed(
+                               offset: selection.start + pasteText.length,
+                             ),
                            );
-                           state._textController.text = text;
                          }
                        }
-                     },
-                   ),
+                     }
+                   }
+                 : null,
+             child: TextField(
+               decoration: InputDecoration(labelText: label),
+               minLines: minLines,
+               maxLines: maxLines,
+               controller: state._textController,
+               spellCheckConfiguration:
+                   (prefs.getBool('enablespellcheck') ?? true)
+                   ? SpellCheckConfiguration(
+                       spellCheckService: state._spellChecker,
+                     )
+                   : const SpellCheckConfiguration.disabled(),
+               contextMenuBuilder: (context, editableTextState) {
+                 final buttonItems = editableTextState.contextMenuButtonItems;
+                 if (isFileLinkAvail && !editableTextState.copyEnabled) {
+                   final cursorPos = editableTextState
+                       .currentTextEditingValue
+                       .selection
+                       .base
+                       .offset;
+                   buttonItems.add(
+                     ContextMenuButtonItem(
+                       label: 'Add file link',
+                       onPressed: () async {
+                         ContextMenuController.removeAny();
+                         PlatformFile? linkFile = await FilePicker.pickFile(
+                           dialogTitle: 'Select Link File',
+                           initialDirectory: prefs.getString('workdir')!,
+                         );
+                         if (linkFile != null) {
+                           var linkPath = linkFile.path;
+                           if (linkPath != null) {
+                             if (useRelativeLinks) {
+                               linkPath = p.relative(
+                                 linkPath,
+                                 from: prefs.getString('workdir')!,
+                               );
+                             }
+                             // Convert to URI to fix path separators onWindows.
+                             var uri = p.toUri(linkPath).toString();
+                             if (!uri.startsWith('file:')) {
+                               // This is only needed for relative paths.
+                               uri = 'file:$uri';
+                             }
+                             final linkText = '[${p.basename(linkPath)}]($uri)';
+                             final text = state._textController.text
+                                 .replaceRange(cursorPos, cursorPos, linkText);
+                             state._textController.text = text;
+                           }
+                         }
+                       },
+                     ),
+                   );
+                 }
+                 return AdaptiveTextSelectionToolbar.buttonItems(
+                   anchors: editableTextState.contextMenuAnchors,
+                   buttonItems: buttonItems,
                  );
-               }
-               return AdaptiveTextSelectionToolbar.buttonItems(
-                 anchors: editableTextState.contextMenuAnchors,
-                 buttonItems: buttonItems,
-               );
-             },
+               },
+             ),
            );
          },
        );
@@ -534,6 +563,17 @@ class TextFormState extends FormFieldState<String> {
     _textController.addListener(() {
       didChange(_textController.text);
     });
+    if (Platform.isLinux) {
+      // Add selection changes to Primary Selection under Linux.
+      _textController.addListener(() {
+        final selectedText = _textController.selection.textInside(
+          _textController.text,
+        );
+        if (selectedText.isNotEmpty) {
+          PrimarySelection.setText(selectedText);
+        }
+      });
+    }
   }
 
   @override
@@ -639,18 +679,55 @@ class AutoChoiceForm extends FormField<String> {
                Row(
                  children: <Widget>[
                    Expanded(
-                     child: TextField(
-                       decoration: InputDecoration(
-                         labelText: label ?? 'AutoChoice Field',
-                         border: InputBorder.none,
+                     // Listen for middle-click under Linux for
+                     // Primary Selection paste.
+                     child: Listener(
+                       behavior: HitTestBehavior.translucent,
+                       onPointerDown: Platform.isLinux
+                           ? (event) async {
+                               if (event.kind == PointerDeviceKind.mouse &&
+                                   event.buttons == kMiddleMouseButton) {
+                                 final pasteText =
+                                     await PrimarySelection.getText();
+                                 if (pasteText != null &&
+                                     pasteText.isNotEmpty) {
+                                   // Pastes selection at the current cursor.
+                                   final selection =
+                                       state._textController.selection;
+                                   if (selection.isValid) {
+                                     final newText = state._textController.text
+                                         .replaceRange(
+                                           selection.start,
+                                           selection.end,
+                                           pasteText,
+                                         );
+                                     state
+                                         ._textController
+                                         .value = TextEditingValue(
+                                       text: newText,
+                                       selection: TextSelection.collapsed(
+                                         offset:
+                                             selection.start + pasteText.length,
+                                       ),
+                                     );
+                                   }
+                                 }
+                               }
+                             }
+                           : null,
+                       child: TextField(
+                         decoration: InputDecoration(
+                           labelText: label ?? 'AutoChoice Field',
+                           border: InputBorder.none,
+                         ),
+                         controller: state._textController,
+                         spellCheckConfiguration:
+                             (prefs.getBool('enablespellcheck') ?? true)
+                             ? SpellCheckConfiguration(
+                                 spellCheckService: state._spellChecker,
+                               )
+                             : const SpellCheckConfiguration.disabled(),
                        ),
-                       controller: state._textController,
-                       spellCheckConfiguration:
-                           (prefs.getBool('enablespellcheck') ?? true)
-                           ? SpellCheckConfiguration(
-                               spellCheckService: state._spellChecker,
-                             )
-                           : const SpellCheckConfiguration.disabled(),
                      ),
                    ),
                    PopupMenuButton<String>(
@@ -697,6 +774,17 @@ class AutoChoiceFormState extends FormFieldState<String> {
     _textController.addListener(() {
       didChange(_textController.text);
     });
+    if (Platform.isLinux) {
+      // Add selection changes to Primary Selection under Linux.
+      _textController.addListener(() {
+        final selectedText = _textController.selection.textInside(
+          _textController.text,
+        );
+        if (selectedText.isNotEmpty) {
+          PrimarySelection.setText(selectedText);
+        }
+      });
+    }
   }
 
   @override

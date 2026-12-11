@@ -5,10 +5,12 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'common_widgets.dart';
 import '../main.dart' show prefs;
 import '../model/display_node.dart';
+import '../model/primary_selection.dart';
 import '../model/structure.dart';
 
 const emptyTitleName = '[Empty Title]';
@@ -69,6 +71,15 @@ class DetailView extends StatelessWidget {
                 child: SelectionArea(
                   // A key is required to clear selection at rebuild.
                   key: UniqueKey(),
+                  // Add selections to Primary Selection under Linux.
+                  onSelectionChanged: Platform.isLinux
+                      ? (content) async {
+                          final text = content?.plainText;
+                          if (text != null && text.isNotEmpty) {
+                            await PrimarySelection.setText(text);
+                          }
+                        }
+                      : null,
                   child: Container(
                     margin: innerMargin,
                     child: outWidget(rootNode.outputs().join(lineEnd)),
