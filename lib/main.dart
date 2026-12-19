@@ -25,9 +25,6 @@ import 'views/config/config_view.dart';
 /// [prefs] is the global shared_preferences instance.
 late final SharedPreferences prefs;
 
-/// This is initially false to avoid saving window geometry during setup.
-bool allowSaveWindowGeo = false;
-
 Future<void> main(List<String> cmdLineArgs) async {
   LicenseRegistry.addLicense(
     () => Stream<LicenseEntry>.value(
@@ -52,7 +49,6 @@ Future<void> main(List<String> cmdLineArgs) async {
   WidgetsFlutterBinding.ensureInitialized();
   prefs = await SharedPreferences.getInstance();
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-    await windowManager.ensureInitialized();
     var size = const Size(800.0, 600.0);
     double? offsetX, offsetY;
     if (prefs.getBool('savewindowgeo') ?? true) {
@@ -63,23 +59,22 @@ Future<void> main(List<String> cmdLineArgs) async {
       offsetX = prefs.getDouble('winposx');
       offsetY = prefs.getDouble('winposy');
     }
-    // Setting size, etc. twice (early & later) to work around linux problems.
+    final window = WindowManager.instance.getCurrent()!;
     if (!(prefs.getBool('showtitlebar') ?? true)) {
-      await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
+      window.titleBarStyle = TitleBarStyle.hidden;
     }
-    await windowManager.setSize(size);
-    windowManager.waitUntilReadyToShow(null, () async {
-      await windowManager.setTitle('TreeTag');
-      if (!(prefs.getBool('showtitlebar') ?? true)) {
-        await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
+    window.title = 'TreeTag';
+    window.setSize(size.toNative(), false);
+    window.minimumSize = const Size(300, 180).toNative();
+    if (offsetX != null && offsetY != null) {
+      window.position = Offset(offsetX, offsetY).toNative();
+    }
+    window.show();
+    WindowManager.instance.addListener((event) {
+      if ((event is WindowMovedEvent || event is WindowResizedEvent) &&
+          (prefs.getBool('savewindowgeo') ?? true)) {
+        saveWindowGeo();
       }
-      await windowManager.setMinimumSize(const Size(300, 180));
-      await windowManager.setSize(size);
-      if (offsetX != null && offsetY != null) {
-        await windowManager.setPosition(Offset(offsetX, offsetY));
-      }
-      await windowManager.show();
-      allowSaveWindowGeo = prefs.getBool('savewindowgeo') ?? true;
     });
   }
   if (prefs.getString('workdir') == null) {
@@ -242,9 +237,9 @@ Future<void> main(List<String> cmdLineArgs) async {
   );
 }
 
-Future<void> saveWindowGeo() async {
-  if (!allowSaveWindowGeo) return;
-  final bounds = await windowManager.getBounds();
+void saveWindowGeo() async {
+  final window = WindowManager.instance.getCurrent()!;
+  final bounds = window.bounds.toRect();
   await prefs.setDouble('winsizex', bounds.size.width);
   await prefs.setDouble('winsizey', bounds.size.height);
   await prefs.setDouble('winposx', bounds.left);

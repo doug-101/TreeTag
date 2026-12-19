@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'common_dialogs.dart';
-import '../main.dart' show prefs, allowSaveWindowGeo, saveWindowGeo;
+import '../main.dart' show prefs, saveWindowGeo;
 import '../model/io_file.dart';
 import '../model/structure.dart';
 import '../model/theme_model.dart';
@@ -215,8 +215,7 @@ class _SettingEditState extends State<SettingEdit> {
                       onSaved: (bool? value) async {
                         if (value != null) {
                           await prefs.setBool('savewindowgeo', value);
-                          allowSaveWindowGeo = value;
-                          if (allowSaveWindowGeo) saveWindowGeo();
+                          if (value) saveWindowGeo();
                         }
                       },
                     ),
@@ -229,9 +228,11 @@ class _SettingEditState extends State<SettingEdit> {
                       onSaved: (bool? value) async {
                         if (value != null) {
                           await prefs.setBool('showtitlebar', value);
-                          await windowManager.setTitleBarStyle(
-                            value ? TitleBarStyle.normal : TitleBarStyle.hidden,
-                          );
+                          final window = WindowManager.instance.getCurrent()!;
+                          window.titleBarStyle = value
+                              ? TitleBarStyle.normal
+                              : TitleBarStyle.hidden;
+                          window.show();
                         }
                       },
                     ),
