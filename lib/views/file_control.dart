@@ -370,8 +370,9 @@ class _FileControlState extends State<FileControl> {
                 common_dialogs.aboutDialog(context: context);
               },
             ),
-            if (Platform.isLinux || Platform.isMacOS) const Divider(),
-            if (Platform.isLinux || Platform.isMacOS)
+            if (Platform.isLinux || Platform.isMacOS || Platform.isWindows)
+              const Divider(),
+            if (Platform.isLinux || Platform.isMacOS || Platform.isWindows)
               ListTile(
                 leading: const Icon(Icons.highlight_off_outlined),
                 title: const Text('Quit'),
