@@ -219,23 +219,6 @@ class _SettingEditState extends State<SettingEdit> {
                         }
                       },
                     ),
-                  if (Platform.isLinux ||
-                      Platform.isWindows ||
-                      Platform.isMacOS)
-                    BoolFormField(
-                      initialValue: prefs.getBool('showtitlebar') ?? true,
-                      heading: 'Show the Window Title Bar',
-                      onSaved: (bool? value) async {
-                        if (value != null) {
-                          await prefs.setBool('showtitlebar', value);
-                          final window = WindowManager.instance.getCurrent()!;
-                          window.titleBarStyle = value
-                              ? TitleBarStyle.normal
-                              : TitleBarStyle.hidden;
-                          window.show();
-                        }
-                      },
-                    ),
                   TextFormField(
                     initialValue: (prefs.getDouble('viewscale') ?? 1.0)
                         .toString(),

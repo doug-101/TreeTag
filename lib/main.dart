@@ -60,9 +60,6 @@ Future<void> main(List<String> cmdLineArgs) async {
       offsetY = prefs.getDouble('winposy');
     }
     final window = WindowManager.instance.getCurrent()!;
-    if (!(prefs.getBool('showtitlebar') ?? true)) {
-      window.titleBarStyle = TitleBarStyle.hidden;
-    }
     window.title = 'TreeTag';
     window.setSize(size.toNative(), false);
     window.minimumSize = const Size(300, 180).toNative();
