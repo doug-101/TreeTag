@@ -212,6 +212,18 @@ Future<String?> textDialog({
   );
 }
 
+/// Show a wait/progress indicator.
+Future<void> waitDialog({required BuildContext context}) async {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return const Center(child: CircularProgressIndicator());
+    },
+  );
+}
+
+/// Show the about dialog.
 Future<void> aboutDialog({required BuildContext context}) async {
   final packageInfo = await PackageInfo.fromPlatform();
   if (!context.mounted) return;

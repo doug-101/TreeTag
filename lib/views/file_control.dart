@@ -165,8 +165,12 @@ class _FileControlState extends State<FileControl> {
   void _openTappedFile(IOFile fileObj) async {
     final model = Provider.of<Structure>(context, listen: false);
     try {
+      // Show the wait indicator.
+      common_dialogs.waitDialog(context: context);
       await model.openFile(fileObj);
       if (!mounted) return;
+      // Close the wait indicator.
+      Navigator.of(context, rootNavigator: true).pop();
       Navigator.pushNamed(
         context,
         '/frameView',
@@ -457,8 +461,9 @@ class _FileControlState extends State<FileControl> {
               onPressed: () async {
                 final fileObj = _selectedFiles.first;
                 final modTime = await fileObj.dataModTime;
-                final timeStr = DateFormat('MMM d, yyyy, h:mm a')
-                    .format(modTime);
+                final timeStr = DateFormat(
+                  'MMM d, yyyy, h:mm a',
+                ).format(modTime);
                 if (!context.mounted) return;
                 await common_dialogs.okDialog(
                   context: context,
