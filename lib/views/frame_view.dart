@@ -4,10 +4,13 @@
 // Free software, GPL v2 or later.
 
 import 'dart:io';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:split_view/split_view.dart';
+
 import 'common_dialogs.dart' as common_dialogs;
 import 'common_widgets.dart';
 import 'detail_view.dart';
@@ -357,8 +360,10 @@ class _FrameViewState extends State<FrameView> {
                         ListTile(
                           leading: const Icon(Icons.highlight_off_outlined),
                           title: const Text('Quit'),
-                          onTap: () {
-                            SystemNavigator.pop();
+                          onTap: () async {
+                            ServicesBinding.instance.exitApplication(
+                              AppExitType.required,
+                            );
                           },
                         ),
                     ],
@@ -381,9 +386,9 @@ class _FrameViewState extends State<FrameView> {
                               textTheme: TextTheme(
                                 bodyMedium: TextStyle(
                                   fontSize: 20.0,
-                                  color: Theme.of(
-                                    context,
-                                  ).appBarTheme.foregroundColor,
+                                  color: Theme.of(context)
+                                      .appBarTheme
+                                      .foregroundColor,
                                 ),
                               ),
                             ),

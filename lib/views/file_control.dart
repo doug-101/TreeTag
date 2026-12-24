@@ -4,6 +4,8 @@
 // Free software, GPL v2 or later.
 
 import 'dart:io';
+import 'dart:ui';
+
 import 'package:charset/charset.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
+
 import 'common_dialogs.dart' as common_dialogs;
 import 'help_view.dart';
 import 'sample_control.dart';
@@ -376,8 +379,10 @@ class _FileControlState extends State<FileControl> {
               ListTile(
                 leading: const Icon(Icons.highlight_off_outlined),
                 title: const Text('Quit'),
-                onTap: () {
-                  SystemNavigator.pop();
+                onTap: () async {
+                  ServicesBinding.instance.exitApplication(
+                    AppExitType.required,
+                  );
                 },
               ),
           ],
@@ -452,9 +457,8 @@ class _FileControlState extends State<FileControl> {
               onPressed: () async {
                 final fileObj = _selectedFiles.first;
                 final modTime = await fileObj.dataModTime;
-                final timeStr = DateFormat(
-                  'MMM d, yyyy, h:mm a',
-                ).format(modTime);
+                final timeStr = DateFormat('MMM d, yyyy, h:mm a')
+                    .format(modTime);
                 if (!context.mounted) return;
                 await common_dialogs.okDialog(
                   context: context,
