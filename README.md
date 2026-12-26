@@ -479,8 +479,7 @@ for touch interfaces.  A darker theme can be enabled in place of the default
 light theme. The view scale ratio can be set to make the content smaller or
 larger (useful for high-dpi displays).
 
-On desktop platforms, there are also options to set the working directory,
-remember window geometry and hide the window title bar. The working directory
-is where all files in the main file list are stored.  The window size and
-position will be restored from the previous session if enabled.  The window
-title bar can be hidden (sometimes useful under Linux/Wayland).
+On desktop platforms, there are also options to set the working directory
+and to remember window geometry.  The working directory is where all files in
+the main file list are stored.  The window size and position will be restored
+from the previous session if the latter option is enabled.

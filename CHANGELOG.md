@@ -1,5 +1,19 @@
 
 ---
+## December 27, 2026 - Release 0.8.4 (stable)
+
+### New Features:
+- Added support for primary selection copy/paste using the mouse on Linux.
+- A wait indicator was added to indicate when a TreeTag file is slow to load.
+- Added a menu command to exit the application on Windows.
+
+### Updates:
+- Updated the code to more reliably restore window size and position.
+- Removed the show title bar setting since the default behavior is now
+  acceptable.
+- Updated the build files for Linux and Windows.
+
+---
 ## November 9, 2026 - Release 0.8.3 (stable)
 
 ### New Features:
