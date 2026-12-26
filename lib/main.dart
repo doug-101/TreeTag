@@ -15,10 +15,8 @@ import 'model/io_file.dart';
 import 'model/structure.dart';
 import 'model/theme_model.dart';
 import 'views/common_dialogs.dart' as common_dialogs;
-import 'views/detail_view.dart';
 import 'views/file_control.dart';
 import 'views/frame_view.dart';
-import 'views/tree_view.dart';
 import 'views/undo_view.dart';
 import 'views/config/config_view.dart';
 

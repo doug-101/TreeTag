@@ -536,7 +536,7 @@ class _FileControlState extends State<FileControl> {
                     }
                   case MenuItems.copyToFolder:
                     // Copy current file to an external directory.
-                    String? folder = await FilePicker.getDirectoryPath(
+                    Uri? folder = await FilePicker.pickDirectory(
                       dialogTitle: 'Select Directory for Copy',
                       initialDirectory: prefs.getString('workdir')!,
                     );
@@ -544,7 +544,7 @@ class _FileControlState extends State<FileControl> {
                       // Removed await Permission.storage.request().isGranted
                       // for Android - didn't work on Android 13+ (at least).
                       for (var fileObj in _selectedFiles) {
-                        final newPath = p.join(folder, fileObj.filename);
+                        final newPath = p.join(folder.path, fileObj.filename);
                         errorLabel = 'Could not write to $newPath';
                         if (await File(newPath).exists()) {
                           if (!(await askOverwriteOk(p.basename(newPath)))) {

@@ -593,7 +593,7 @@ class _FrameViewState extends State<FrameView> {
                     final currentParent = model.detailViewRecords.last.parent;
                     if (currentNode is LeafNode &&
                         !currentNode.isExpanded(currentParent!)) {
-                      model.toggleNodeExpanded(currentNode, currentParent!);
+                      model.toggleNodeExpanded(currentNode, currentParent);
                     } else if (currentNode.hasChildren && !currentNode.isOpen) {
                       model.toggleNodeOpen(currentNode);
                     }
@@ -606,7 +606,7 @@ class _FrameViewState extends State<FrameView> {
                     final currentParent = model.detailViewRecords.last.parent;
                     if (currentNode is LeafNode &&
                         currentNode.isExpanded(currentParent!)) {
-                      model.toggleNodeExpanded(currentNode, currentParent!);
+                      model.toggleNodeExpanded(currentNode, currentParent);
                     } else if (currentNode.hasChildren && currentNode.isOpen) {
                       model.toggleNodeOpen(currentNode);
                     }

@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:window_manager/window_manager.dart';
 import 'common_dialogs.dart';
 import '../main.dart' show prefs, saveWindowGeo;
 import '../model/io_file.dart';
@@ -320,12 +319,12 @@ class PathFormField extends FormField<String> {
             children: <Widget>[
               InkWell(
                 onTap: () async {
-                  String? folder = await FilePicker.getDirectoryPath(
+                  Uri? folder = await FilePicker.pickDirectory(
                     dialogTitle: 'Select Working Directory',
                     initialDirectory: state.value!,
                   );
                   if (folder != null) {
-                    state.didChange(folder);
+                    state.didChange(folder.path);
                   }
                 },
                 child: Column(

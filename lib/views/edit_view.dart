@@ -296,7 +296,7 @@ class _EditViewState extends State<EditView> {
           ],
           decoration: InputDecoration(labelText: labelString),
           // Null value gives a blank.
-          value: (initString != null && initString.isNotEmpty)
+          initialValue: (initString != null && initString.isNotEmpty)
               ? initString
               : null,
           onChanged: (String? value) {},

@@ -1,6 +1,6 @@
 // field_edit.dart, a view to edit a field's details.
 // TreeTag, an information storage program with an automatic tree structure.
-// Copyright (c) 2024, Douglas W. Bell.
+// Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
 import 'package:flutter/material.dart';
@@ -251,7 +251,7 @@ class _FieldEditState extends State<FieldEdit> {
                   DropdownButtonFormField<String>(
                     key: _dropdownTypeKey,
                     decoration: const InputDecoration(labelText: 'Field Type'),
-                    value: _editedField.fieldType,
+                    initialValue: _editedField.fieldType,
                     items: [
                       for (var type in fieldTypes)
                         DropdownMenuItem<String>(

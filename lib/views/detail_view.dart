@@ -5,7 +5,6 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'common_widgets.dart';
 import '../main.dart' show prefs;
@@ -25,7 +24,7 @@ const emptyTitleName = '[Empty Title]';
 class DetailView extends StatelessWidget {
   final ScrollController scrollController;
 
-  DetailView({super.key, required this.scrollController});
+  const DetailView({super.key, required this.scrollController});
 
   @override
   Widget build(BuildContext context) {
