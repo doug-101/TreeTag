@@ -1,10 +1,10 @@
 // line_edit.dart, a view to edit an output field line or a rule field line.
 // TreeTag, an information storage program with an automatic tree structure.
-// Copyright (c) 2024, Douglas W. Bell.
+// Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
 import 'dart:ui' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'line_field_edit.dart';
 import '../common_dialogs.dart' as common_dialogs;

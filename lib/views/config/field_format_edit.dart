@@ -1,11 +1,11 @@
 // field_format_edit.dart, a display widget and an edit view for field formats.
 // TreeTag, an information storage program with an automatic tree structure.
-// Copyright (c) 2024, Douglas W. Bell.
+// Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
 import 'dart:ui' show PointerDeviceKind;
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat, DateFormat;
+import 'package:material_ui/material_ui.dart';
 import 'choice_format_edit.dart';
 import '../common_dialogs.dart' as common_dialogs;
 import '../../model/field_format_tools.dart';

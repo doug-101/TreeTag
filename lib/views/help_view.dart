@@ -3,10 +3,10 @@
 // Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const pathPrefix = 'assets/help/';
 

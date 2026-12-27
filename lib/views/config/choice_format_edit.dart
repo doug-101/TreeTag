@@ -1,9 +1,9 @@
 // choice_format_edit.dart, a view to edit a choice field format entity.
 // TreeTag, an information storage program with an automatic tree structure.
-// Copyright (c) 2024, Douglas W. Bell.
+// Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../common_dialogs.dart' as common_dialogs;
 import '../../model/field_format_tools.dart';
 

@@ -1,9 +1,9 @@
 // config_view.dart, a view to edit file configurations.
 // TreeTag, an information storage program with an automatic tree structure.
-// Copyright (c) 2024, Douglas W. Bell.
+// Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'field_config.dart';
 import 'option_config.dart';
 import 'output_config.dart';

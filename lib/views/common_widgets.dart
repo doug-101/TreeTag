@@ -3,9 +3,9 @@
 // Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as renderer;
 import 'package:markdown/markdown.dart' as markdown;
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 import '../main.dart' show prefs;
@@ -26,7 +26,9 @@ class MarkdownWithLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     renderer.MarkdownStyleSheet? style;
-    if (theme != null) style = renderer.MarkdownStyleSheet.fromTheme(theme!);
+    if (theme != null) {
+      style = renderer.MarkdownStyleSheet.fromMaterialUiTheme(theme!);
+    }
     return renderer.MarkdownBody(
       data: data,
       // Tried internal links to headers, but not supported.

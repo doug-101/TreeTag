@@ -1,9 +1,9 @@
 // search_view.dart, a viww to do node searches and show results.
 // TreeTag, an information storage program with an automatic tree structure.
-// Copyright (c) 2025, Douglas W. Bell.
+// Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'common_dialogs.dart';
 import 'common_widgets.dart';

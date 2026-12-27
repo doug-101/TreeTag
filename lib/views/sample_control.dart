@@ -1,13 +1,13 @@
 // sample_control.dart, a view listing and opening sample files.
 // TreeTag, an information storage program with an automatic tree structure.
-// Copyright (c) 2024, Douglas W. Bell.
+// Copyright (c) 2026, Douglas W. Bell.
 // Free software, GPL v2 or later.
 
 import 'dart:convert' show jsonDecode;
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
-import 'package:flutter/services.dart';
 import 'common_dialogs.dart' as common_dialogs;
 import '../model/io_file.dart';
 import '../model/structure.dart';
