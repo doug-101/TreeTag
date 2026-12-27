@@ -34,7 +34,7 @@ dependencies:
   file_picker: ^13.3.0
   # flutter_markdown_plus is blocking material.dart > material_ui.dart
   # See Issue #210 (v2.0.0?)
-  flutter_markdown_plus: ^1.0.12
+  flutter_markdown_plus: ^2.0.1
   html_unescape: ^2.0.0
   http: ^1.1.0
   intl: ^0.20.2
@@ -55,13 +55,22 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-flutter_icons:
+flutter_launcher_icons:
   android: true
   ios: true
   image_path_android: "assets/launcher/tree_icon_1024.png"
   image_path_ios: "assets/launcher/tree_icon_1024_white.png"
   adaptive_icon_foreground: "assets/launcher/tree_icon_108.png"
   adaptive_icon_background: "#ffffff"
+  remove_alpha_ios: true
+  background_color_ios: "#ffffff"
+  windows:
+    generate: true
+    image_path: "assets/images/tree_icon_48.png"
+    icon_size: 48 # min:48, max:256, default: 48
+  macos:
+    generate: true
+    image_path: "assets/launcher/tree_icon_1024.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
